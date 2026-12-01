@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="or"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#155e75"><title>SUMAN AI GURU</title>
+<style>
+:root{font-family:system-ui,'Noto Sans Oriya',sans-serif;color:#183047;background:#f2f7fb}
+*{box-sizing:border-box}body{margin:0}.top{background:linear-gradient(135deg,#155e75,#2563eb);color:white;padding:22px 16px 30px;border-radius:0 0 26px 26px}
+.wrap{max-width:760px;margin:auto;padding:0 14px}.brand{font-size:25px;font-weight:800}.sub{opacity:.9}.panel{background:white;margin:14px 0;padding:17px;border-radius:18px;box-shadow:0 4px 18px #1232}
+h2{font-size:19px;margin:0 0 12px}input,select,textarea,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ccd7e2;border-radius:11px;font:inherit}
+button{background:#155e75;color:white;border:0;font-weight:700;cursor:pointer}.secondary{background:#e6f1f5;color:#155e75}.hide{display:none}.tabs{display:flex;gap:8px}.tabs button{flex:1}.answer{white-space:pre-wrap;background:#f3f8fc;padding:12px;border-radius:12px;margin-top:10px}.small{font-size:13px;color:#52677a}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tile{background:#edf6fa;padding:15px;border-radius:14px;text-align:center;font-weight:700}
+</style></head><body>
+<header class="top"><div class="wrap"><div class="brand">🎓 SUMAN AI GURU</div><div class="sub">ଓଡ଼ିଶାର ଛାତ୍ରଛାତ୍ରୀଙ୍କ ପାଇଁ AI Learning App</div><p>Founder: SUMANTA DEHURI</p></div></header>
+<main class="wrap">
+<section id="authBox" class="panel">
+ <div class="tabs"><button onclick="showAuth('login')">Login</button><button class="secondary" onclick="showAuth('register')">Register</button></div>
+ <form id="loginForm"><h2>Student Login</h2><input id="loginEmail" type="email" placeholder="Email" required><input id="loginPassword" type="password" placeholder="Password" required><button>Login</button></form>
+ <form id="registerForm" class="hide"><h2>ନୂଆ Student Account</h2><input id="regName" placeholder="Student name" required maxlength="60><input id="regEmail" type="email" placeholder="Email" required><input id="regPassword" type="password" placeholder="Password (8+ characters)" minlength="8" required><select id="regClass"><option value="">Class ବାଛନ୍ତୁ</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><select id="regLanguage"><option>Odia</option><option>Hindi</option><option>English</option></select><button>Register</button><p class="small">ନିଜର ଗୋପନୀୟ ପାସୱାର୍ଡ କାହା ସହିତ ସେୟାର କରନ୍ତୁ ନାହିଁ।</p></form>
+ <p id="authMsg" class="small"></p>
+</section>
+<section id="appBox" class="hide">
+ <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="welcome">Welcome</h2><button style="width:auto" onclick="logout()">Logout</button></div><div class="grid"><div class="tile">📚 Notes</div><div class="tile">🎬 Video Classes</div><div class="tile">🧠 Quiz</div><div class="tile">📊 Results</div></div></section>
+ <section class="panel"><h2>🤖 AI Teacher</h2><select id="subject"><option>Mathematics</option><option>Science</option><option>Odia</option><option>English</option><option>Hindi</option><option>Social Science</option><option>General</option></select><select id="answerLanguage"><option>Odia</option><option>Hindi</option><option>English</option></select><textarea id="question" rows="3" placeholder="ତୁମ ପ୍ରଶ୍ନ ଏଠାରେ ଲେଖ..."></textarea><label class="small">ପ୍ରଶ୍ନର ଫଟୋ (JPG/PNG/WEBP, 5MB ପର୍ଯ୍ୟନ୍ତ)</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><button onclick="askAI()">ପ୍ରଶ୍ନ ପଚାର</button><div id="aiAnswer" class="answer hide"></div></section>
+ <section class="panel"><h2>🧠 ଛୋଟ Quiz</h2><p>2 + 3 = ?</p><select id="quizChoice"><option value="">ଉତ୍ତର ବାଛନ୍ତୁ</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select><button class="secondary" onclick="submitQuiz()">ଉତ୍ତର ଦିଅ</button><p id="quizMsg" class="small"></p></section>
+ <section class="panel"><h2>📊 ମୋ Result</h2><button class="secondary" onclick="loadResults()">Result ଦେଖନ୍ତୁ</button><div id="results" class="small"></div></section>
+</section></main>
+<script>
+let token="", student=null;
+function showAuth(which){document.getElementById('loginForm').classList.toggle('hide',which!=='login');document.getElementById('registerForm').classList.toggle('hide',which!=='register');document.getElementById('authMsg').textContent='';}
+function showApp(data){token=data.token;student=data.student;document.getElementById('authBox').classList.add('hide');document.getElementById('appBox').classList.remove('hide');document.getElementById('welcome').textContent='ନମସ୍କାର, '+student.name+' (Class '+student.classLevel+')';}
+async function api(url,opts={}){opts.headers={...(opts.headers||{}),...(token?{Authorization:'Bearer '+token}:{})};const r=await fetch(url,opts);const d=await r.json();if(!r.ok)throw new Error(d.error||'Something went wrong');return d;}
+document.getElementById('loginForm').onsubmit=async e=>{e.preventDefault();try{showApp(await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:loginEmail.value,password:loginPassword.value})}));}catch(x){authMsg.textContent=x.message;}};
+document.getElementById('registerForm').onsubmit=async e=>{e.preventDefault();try{showApp(await api('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:regName.value,email:regEmail.value,password:regPassword.value,classLevel:regClass.value,language:regLanguage.value})}));}catch(x){authMsg.textContent=x.message;}};
+function logout(){token='';student=null;appBox.classList.add('hide');authBox.classList.remove('hide');showAuth('login');}
+async function askAI(){const answer=document.getElementById('aiAnswer');answer.classList.remove('hide');answer.textContent='ଉତ୍ତର ପ୍ରସ୍ତୁତ ହେଉଛି...';try{const fd=new FormData();fd.append('question',question.value);fd.append('subject',subject.value);fd.append('classLevel',student.classLevel);fd.append('language',answerLanguage.value);if(photo.files[0])fd.append('photo',photo.files[0]);const d=await api('/api/ask',{method:'POST',body:fd});answer.textContent=d.answer;}catch(e){answer.textContent=e.message;}}
+async function submitQuiz(){if(!quizChoice.value){quizMsg.textContent='ପ୍ରଥମେ ଉତ୍ତର ବାଛନ୍ତୁ।';return;}const score=quizChoice.value==='5'?1:0;try{await api('/api/quiz-result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subject:'Mathematics',score,total:1})});quizMsg.textContent=score?'ଠିକ୍ ଉତ୍ତର! Result save ହେଲା।':'ପୁଣି ଚେଷ୍ଟା କର। Result save ହେଲା।';}catch(e){quizMsg.textContent=e.message;}}
+async function loadResults(){try{const d=await api('/api/results');results.innerHTML=d.results.length?d.results.map(x=>`${x.subject}: ${x.score}/${x.total} — ${x.created_at}`).join('<br>'):'ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି Result ନାହିଁ।';}catch(e){results.textContent=e.message;}}
+</script></body></html>
